@@ -41,6 +41,8 @@ const Login = () => {
                         <label htmlFor="email" className="text-sm font-medium text-slate-300">Email</label>
                         <input
                             onChange={(e) => { setEmail(e.target.value) }}
+                            value={email}
+                            autoComplete="email"
                             className="w-full rounded-lg border border-slate-700 bg-[#0d1117] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/30"
                             type="email" id="email" name='email' placeholder='Enter email address' />
                     </div>
@@ -48,6 +50,8 @@ const Login = () => {
                         <label htmlFor="password" className="text-sm font-medium text-slate-300">Password</label>
                         <input
                             onChange={(e) => { setPassword(e.target.value) }}
+                            value={password}
+                            autoComplete="current-password"
                             className="w-full rounded-lg border border-slate-700 bg-[#0d1117] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/30"
                             type="password" id="password" name='password' placeholder='Enter password' />
                     </div>

@@ -122,7 +122,12 @@ async function loginUserController(req, res) {
  * @access public
  */
 async function logoutUserController(req, res) {
-  const token = req.cookies.token;
+  let token = req.cookies.token;
+  if (!token && req.headers.authorization) {
+    token = req.headers.authorization.startsWith("Bearer ")
+      ? req.headers.authorization.split(" ")[1]
+      : req.headers.authorization;
+  }
 
   if (token) {
     await tokenBlacklistModel.create({ token });

@@ -50,6 +50,8 @@ const Register = () => {
               onChange={(e) => {
                 setUsername(e.target.value);
               }}
+              value={username}
+              autoComplete="username"
               className="w-full rounded-lg border border-slate-700 bg-[#0d1117] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/30"
               type="text"
               id="username"
@@ -68,6 +70,8 @@ const Register = () => {
               onChange={(e) => {
                 setEmail(e.target.value);
               }}
+              value={email}
+              autoComplete="email"
               className="w-full rounded-lg border border-slate-700 bg-[#0d1117] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/30"
               type="email"
               id="email"
@@ -86,6 +90,8 @@ const Register = () => {
               onChange={(e) => {
                 setPassword(e.target.value);
               }}
+              value={password}
+              autoComplete="new-password"
               className="w-full rounded-lg border border-slate-700 bg-[#0d1117] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/30"
               type="password"
               id="password"

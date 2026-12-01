@@ -23,11 +23,25 @@ async function generateInterViewReportController(req, res) {
         resume = parsed.text || ""
     }
 
-    const interViewReportByAi = await generateInterviewReport({
-        resume,
-        selfDescription,
-        jobDescription
-    })
+    let interViewReportByAi;
+    try {
+        interViewReportByAi = await generateInterviewReport({
+            resume,
+            selfDescription,
+            jobDescription
+        })
+    } catch (error) {
+        console.error("AI generateInterviewReport error:", error);
+        const aiStatus = Number(error.status || error.code);
+        if (aiStatus === 401 || aiStatus === 403) {
+            return res.status(502).json({
+                message: "AI service authentication failed. Please configure a valid GOOGLE_GENAI_API_KEY on the backend server."
+            });
+        }
+        return res.status(aiStatus >= 400 && aiStatus < 600 ? aiStatus : 500).json({
+            message: error.message || "Failed to generate interview report from AI service."
+        });
+    }
 
     const interviewReport = await interviewReportModel.create({
         user: req.user.id,
@@ -98,7 +112,21 @@ async function generateResumePdfController(req, res) {
 
     const { resume, jobDescription, selfDescription } = interviewReport
 
-    const pdfBuffer = await generateResumePdf({ resume, jobDescription, selfDescription })
+    let pdfBuffer;
+    try {
+        pdfBuffer = await generateResumePdf({ resume, jobDescription, selfDescription })
+    } catch (error) {
+        console.error("AI generateResumePdf error:", error);
+        const aiStatus = Number(error.status || error.code);
+        if (aiStatus === 401 || aiStatus === 403) {
+            return res.status(502).json({
+                message: "AI service authentication failed. Please configure a valid GOOGLE_GENAI_API_KEY on the backend server."
+            });
+        }
+        return res.status(aiStatus >= 400 && aiStatus < 600 ? aiStatus : 500).json({
+            message: error.message || "Failed to generate resume PDF."
+        });
+    }
 
     res.set({
         "Content-Type": "application/pdf",

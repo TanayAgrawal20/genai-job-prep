@@ -12,6 +12,7 @@ export const useInterview = (interviewId) => {
   const context = useContext(InterviewContext);
   const { user, loading: authLoading } = useAuth();
   const [resumeLoading, setResumeLoading] = useState(false);
+  const [resumeError, setResumeError] = useState("");
 
   if (!context) {
     throw new Error("useInterview must be used within an InterviewProvider");
@@ -91,6 +92,7 @@ const generateReport = useCallback(async ({
 
   const getResumePdf = useCallback(async (interviewReportId) => {
     setResumeLoading(true);
+    setResumeError("");
     try {
       const response = await generateResumePdf({ interviewReportId });
       const url = window.URL.createObjectURL(
@@ -105,6 +107,7 @@ const generateReport = useCallback(async ({
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Generate Resume Error:", error);
+      setResumeError("Unable to generate ATS resume PDF. Please try again.");
     } finally {
       setResumeLoading(false);
     }
@@ -126,6 +129,7 @@ const generateReport = useCallback(async ({
   return {
     loading,
     resumeLoading,
+    resumeError,
     report,
     reports,
     generateReport,

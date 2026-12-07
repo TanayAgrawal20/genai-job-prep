@@ -1,3 +1,4 @@
+const mongoose = require("mongoose")
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
@@ -18,9 +19,22 @@ async function generateInterViewReportController(req, res) {
     }
 
     if (req.file) {
-        const parser = new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))
-        const parsed = await parser.getText()
-        resume = parsed.text || ""
+        const isPdfMagic = req.file.buffer && req.file.buffer.subarray(0, 5).toString("ascii") === "%PDF-"
+        if (!isPdfMagic) {
+            return res.status(400).json({
+                message: "Please upload a valid PDF file."
+            })
+        }
+        try {
+            const parser = new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))
+            const parsed = await parser.getText()
+            resume = parsed.text || ""
+        } catch (pdfError) {
+            console.error("PDF parse error:", pdfError)
+            return res.status(400).json({
+                message: "Unable to read the uploaded PDF file. Please ensure it is a valid, unencrypted PDF."
+            })
+        }
     }
 
     let interViewReportByAi;
@@ -65,6 +79,12 @@ async function getInterviewReportByIdController(req, res) {
 
     const { interviewId } = req.params
 
+    if (!mongoose.Types.ObjectId.isValid(interviewId)) {
+        return res.status(400).json({
+            message: "Invalid interview report ID."
+        })
+    }
+
     const interviewReport = await interviewReportModel.findOne({ _id: interviewId, user: req.user.id })
 
     if (!interviewReport) {
@@ -98,6 +118,12 @@ async function getAllInterviewReportsController(req, res) {
  */
 async function generateResumePdfController(req, res) {
     const { interviewReportId } = req.params
+
+    if (!mongoose.Types.ObjectId.isValid(interviewReportId)) {
+        return res.status(400).json({
+            message: "Invalid interview report ID."
+        })
+    }
 
     const interviewReport = await interviewReportModel.findOne({
         _id: interviewReportId,
